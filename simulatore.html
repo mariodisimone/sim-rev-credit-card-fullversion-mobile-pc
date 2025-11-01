@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulatore Revolving</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #2d3748;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --primary-btn: #2b6cb0;
+      --reset-btn: #e53e3e;
+      --teaser-bg: #f7fafc;
+      --result-box-bg: #ffffff;
+      --table-header: #4a5568;
+      --credito-bg: #f8fafc;
+      --credito-border: #e2e8f0;
+      --positive-color: #38a169;
+      --negative-color: #e53e3e;
+      --info-box-scroll-thumb: rgba(0,0,0,0.12);
+      --clock-bg: transparent;
+      --clock-color: var(--text-color);
+      --clock-accent: #2b6cb0;
+      --gradient-primary: linear-gradient(135deg, #2b6cb0 0%, #3182ce 100%);
+      --gradient-success: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+      --gradient-danger: linear-gradient(135deg, #e53e3e 0%, #f56565 100%);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 2px 4px rgba(0,0,0,0.1);
+      --shadow-lg: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    [data-theme="dark"] {
+      --bg-color: #001a33;
+      --text-color: #e0e7ff;
+      --card-bg: #0f2847;
+      --border-color: #1e3a5f;
+      --input-bg: #0f2847;
+      --input-border: #1e3a5f;
+      --primary-btn: #3182ce;
+      --reset-btn: #f56565;
+      --teaser-bg: #0f2847;
+      --result-box-bg: #0f2847;
+      --table-header: #1e3a5f;
+      --credito-bg: #0f2847;
+      --credito-border: #1e3a5f;
+      --positive-color: #48bb78;
+      --negative-color: #f56565;
+      --info-box-scroll-thumb: rgba(255,255,255,0.12);
+      --clock-color: #e0e7ff;
+      --clock-accent: #60a5fa;
+    }
+    body{
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-color);
+      padding: 16px;
+      transition: background 0.3s ease, color 0.3s ease;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+    .container{max-width:1000px;margin:0 auto}
+    
+    /* <CHANGE> Header Layout con Theme Toggle e Clock */
+    .header-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle {
+      background: var(--primary-btn);
+      border: none;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .theme-icon {
+      font-size: 18px;
+    }
+
+    /* Clock Styling */
+    .clock-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      min-width: 240px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .digital-clock {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--clock-color);
+      font-family: 'Courier New', monospace;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .clock-date {
+      font-size: 14px;
+      color: #718096;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .header {
+      text-align: center;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-color);
+    }
+
+    .header-subtitle {
+      font-size: 14px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    /* Layout a Griglia */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    
+    @media (min-width: 1024px) {
+      .grid-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    /* Card Stile */
+    .card{
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .card-section {
+      margin-bottom: 24px;
+    }
+    
+    .card-section:last-child {
+      margin-bottom: 0;
+    }
+    
+    .card-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-color);
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    /* Form Stile */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    
+    @media (min-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    }
+
+    .form-group{
+      margin-bottom: 0;
+    }
+    
+    .form-group label{ 
+      display: block;
+      font-weight: 600; 
+      margin-bottom: 6px; 
+      color: var(--text-color); 
+      font-size: 13px;
+    }
+    
+    .form-group label.required::after {
+      content: " *";
+      color: #e53e3e;
+    }
+    
+    input[type=number]{
+      width:100%; 
+      padding: 10px 12px; 
+      border: 1px solid var(--input-border); 
+      border-radius: 6px;
+      background: var(--input-bg); 
+      color: var(--text-color); 
+      font-size: 14px;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    
+    input:focus { 
+      outline: none; 
+      border-color: #2b6cb0; 
+      box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.1); 
+    }
+
+    [data-theme="dark"] input:focus {
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+    }
+    
+    .form-hint {
+      font-size: 12px; 
+      color: #718096; 
+      margin-top: 4px;
+      display: block;
+      line-height: 1.3;
+    }
+
+    /* Sezione Credito Residuo */
+    .credito-residuo-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    
+    .credito-residuo-label {
+      font-size: 14px;
+      color: var(--text-color);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .credito-residuo-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    /* Pulsanti */
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    @media (min-width: 480px) {
+      .button-group {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    .btn{
+      padding: 12px 20px; 
+      border-radius: 6px; 
+      border: none; 
+      cursor: pointer; 
+      font-weight: 600;
+      transition: all 0.2s ease; 
+      font-size: 14px;
+      text-align: center;
+      width: 100%;
+    }
+    
+    .btn-primary { 
+      background: var(--primary-btn); 
+      color: #fff; 
+    }
+    
+    .btn-secondary {
+      background: #718096;
+      color: #fff;
+    }
+    
+    .btn-danger {
+      background: var(--reset-btn);
+      color: #fff;
+    }
+    
+    .btn:hover { 
+      opacity: 0.9; 
+      transform: translateY(-1px);
+    }
+
+    /* Teaser Section */
+    .teaser-section{ 
+      background: var(--teaser-bg); 
+      padding: 20px; 
+      border-radius: 8px; 
+      border: 1px solid var(--border-color); 
+      margin-top: 20px;
+    }
+    
+    .teaser-header {
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text-color);
+      font-size: 15px;
+    }
+    
+    .teaser-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    @media (min-width: 768px) {
+      .teaser-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      
+      .teaser-buttons {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+      
+      .teaser-buttons .btn {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    /* Risultati */
+    .results{display:none}
+    
+    .results-grid{ 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+      gap: 12px; 
+      margin-bottom: 20px;
+    }
+    
+    .result-box{ 
+      padding: 16px; 
+      border-radius: 6px; 
+      border: 1px solid var(--border-color); 
+      background: var(--result-box-bg); 
+      text-align: center;
+    }
+    
+    .result-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 8px 0;
+      color: var(--text-color);
+    }
+    
+    .result-label {
+      font-size: 12px;
+      color: #718096;
+      font-weight: 500;
+    }
+
+    /* Tabella */
+    .table-wrapper { 
+      overflow-x: auto; 
+      margin-top: 16px; 
+      border: 1px solid var(--border-color); 
+      border-radius: 6px;
+    }
+    
+    table{ width:100%; border-collapse:collapse; min-width: 600px; }
+    
+    th{ 
+      background: var(--table-header); 
+      color:#fff; 
+      padding:12px 8px; 
+      font-size: 11px; 
+      white-space: nowrap;
+      font-weight: 600;
+      text-align: center;
+    }
+    
+    td{ 
+      border:1px solid var(--border-color); 
+      padding:10px 8px; 
+      text-align:center; 
+      font-size: 11px; 
+      font-weight: 500;
+    }
+    
+    tr:nth-child(even) { background-color: rgba(0,0,0,0.02); }
+    [data-theme="dark"] tr:nth-child(even) { background-color: rgba(255,255,255,0.03); }
+
+    /* Informazioni Calcoli */
+    .info-section {
+      background: var(--teaser-bg);
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      margin-top: 20px;
+    }
+    
+    .info-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-color);
+    }
+    
+    .info-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .info-list li {
+      padding: 4px 0;
+      font-size: 13px;
+      color: var(--text-color);
+      display: flex;
+      align-items: flex-start;
+    }
+    
+    .info-list li::before {
+      content: "•";
+      color: #2b6cb0;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    [data-theme="dark"] .info-list li::before {
+      color: #60a5fa;
+    }
+
+    .disclaimer-text {
+      font-size: 13px;
+      color: var(--text-color);
+      line-height: 1.5;
+      margin-top: 12px;
+      font-style: italic;
+      opacity: 0.8;
+    }
+
+    /* Loading */
+    .loading { display: none; text-align: center; padding: 30px; }
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border-color);
+      border-top: 3px solid #2b6cb0;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { 
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .highlight-negative { color: var(--negative-color); font-weight: 700; }
+
+    /* Responsive Mobile */
+    @media (max-width: 767px){
+      body { padding: 12px; }
+      .card { padding: 16px; }
+      .header-title { font-size: 24px; }
+      .results-grid{ grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .credito-residuo-value { font-size: 28px; }
+      table { min-width: 700px; }
+      .header-wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+      .clock-wrapper {
+        width: 100%;
+        min-width: auto;
+      }
+      .digital-clock {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 480px){
+      .results-grid{ grid-template-columns: 1fr; }
+      .header-title { font-size: 20px; }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .digital-clock {
+        font-size: 24px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- <CHANGE> Header with Theme Toggle and Digital Clock -->
+    <div class="header-wrapper">
+      <div class="theme-toggle-wrapper">
+        <button class="theme-toggle" id="themeToggle">
+          <span class="theme-icon" id="themeIcon">☀️</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+      <div class="header">
+        <div class="header-title">Simulatore Carta di Credito Revolving</div>
+        <div class="header-subtitle">Calcolo della rata con differenza TAN e TAEG</div>
+      </div>
+      <div class="clock-wrapper">
+        <div class="digital-clock" id="digitalClock">00:00:00</div>
+        <div class="clock-date" id="clockDate">Lunedì 1 gennaio 2024</div>
+      </div>
+    </div>
+
+    <form id="calculatorForm">
+      <div class="grid-container">
+        <!-- Colonna Sinistra -->
+        <div>
+          <!-- Parametri Principali -->
+          <div class="card">
+            <div class="card-section">
+              <div class="card-section-title">Parametri Principali</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="creditLine" class="required">Linea di credito (€)</label>
+                  <input id="creditLine" type="number" min="0" step="0.01" required placeholder="5000" />
+                  <span class="form-hint">Importo totale disponibile sulla carta</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="balance" class="required">Saldo rateizzato (€)</label>
+                  <input id="balance" type="number" min="0" step="0.01" required placeholder="2500" />
+                  <span class="form-hint">Importo che intendi rateizzare</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="monthlyPayment" class="required">Rata mensile (€)</label>
+                  <input id="monthlyPayment" type="number" min="0" step="0.01" required placeholder="150" />
+                  <span class="form-hint">Importo fisso mensile da pagare</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Credito Residuo -->
+            <div class="credito-residuo-section">
+              <div class="credito-residuo-label">CREDITO RESIDUO DISPONIBILE</div>
+              <div id="creditoResiduoValue" class="credito-residuo-value">0,00 €</div>
+            </div>
+
+            <!-- Tassi e Costi -->
+            <div class="card-section">
+              <div class="card-section-title">Tassi e Costi</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="annualRate" class="required">TAN Nominale (%)</label>
+                  <input id="annualRate" type="number" min="0" step="0.01" required placeholder="12.50" />
+                  <span class="form-hint">Tasso Annuo Nominale (solo interessi)</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="monthlyFee" class="required">Costi gestione pratica (€)</label>
+                  <input id="monthlyFee" type="number" min="0" step="0.01" required placeholder="2.50" />
+                  <span class="form-hint">Costo fisso mensile di gestione</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Costi Accessori -->
+            <div class="card-section">
+              <div class="card-section-title">Costi Accessori</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="stampDuty">Imposta di bollo (€)</label>
+                  <input id="stampDuty" type="number" min="0" step="0.01" placeholder="0" />
+                  <span class="form-hint">Applicata se saldo > €77,47</span>
+                </div>
+
+                <div class="form-group">
+                  <label for="additionalCosts">Altri costi annuali (€)</label>
+                  <input id="additionalCosts" type="number" min="0" step="0.01" placeholder="0" />
+                  <span class="form-hint">Commissioni e costi aggiuntivi</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pulsanti Principali -->
+          <div class="button-group">
+            <button type="submit" id="calculateButton" class="btn btn-primary">
+              Calcola Piano di Ammortamento
+            </button>
+            <button type="button" id="resetButton" class="btn btn-danger">
+              Azzera Tutto
+            </button>
+          </div>
+        </div>
+
+        <!-- Colonna Destra -->
+        <div>
+          <!-- Importazioni Avanzate -->
+          <div class="card">
+            <div class="card-section">
+              <div class="card-section-title">Importazioni Avanzate</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="initialStatement">Commissione iniziale (€)</label>
+                  <input id="initialStatement" type="number" min="0" step="0.01" placeholder="0" />
+                  <span class="form-hint">Costo iniziale trattenuto</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teaser Promozionale -->
+          <div class="card teaser-section">
+            <div class="teaser-header">PROMOZIONE - TEASER RATE</div>
+            <div class="form-hint" style="margin-bottom: 16px;">
+              Inserisci i parametri del teaser promozionale per simulare condizioni agevolate temporanee.
+            </div>
+            <div class="teaser-grid">
+              <div class="form-group">
+                <label for="teaserMonths">Durata teaser (mesi)</label>
+                <input id="teaserMonths" type="number" min="0" step="1" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label for="teaserRate">TAN teaser (%)</label>
+                <input id="teaserRate" type="number" min="0" step="0.01" placeholder="0" />
+              </div>
+              <div class="form-group teaser-buttons">
+                <button type="button" id="calculateTeaserBtn" class="btn btn-secondary">Applica Teaser</button>
+                <button type="button" id="disableTeaserBtn" class="btn btn-danger">Disattiva</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Informazioni sui calcoli -->
+          <div class="info-section">
+            <div class="info-title">Informazioni sui calcoli</div>
+            <ul class="info-list">
+              <li>Metodo: Calcolo secondo le formule di ammortamento francese (rata costante)</li>
+              <li>TAEG: Calcolato secondo la normativa europea (APR)</li>
+              <li>Assunzioni: Rimborso rate mensili costanti</li>
+            </ul>
+            <div class="disclaimer-text">
+              <strong>Nota Importante:</strong> Questo simulatore è uno strumento a scopo educativo pensato per offrire un supporto orientativo nella gestione finanziaria. I risultati forniti non garantiscono l'assoluta precisione dei calcoli e non sostituiscono una consulenza professionale qualificata. Lo sviluppatore non si assume nessuna responsabilità.
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Loading Indicator -->
+    <div class="loading" id="loadingIndicator">
+      <div class="loading-spinner"></div>
+      <p style="margin-top: 12px; font-weight: 600; color: var(--text-color)">Calcolo in corso...</p>
+    </div>
+
+    <!-- Risultati -->
+    <div id="results" class="results">
+      <div class="card">
+        <div class="card-section-title">Risultati della Simulazione</div>
+
+        <!-- Dettaglio Costi -->
+        <div class="results-grid">
+          <div class="result-box">
+            <div class="result-label">TAN (solo interessi)</div>
+            <div id="tanValue" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">TAEG (costo totale)</div>
+            <div id="taegComparison" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">Differenza TAEG-TAN</div>
+            <div id="differenceTanTaeg" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">Costo totale</div>
+            <div id="totalCost" class="result-value">-</div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-label">Interessi Totali</div>
+            <div id="totalInterest" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">Costi accessori</div>
+            <div id="totalFees" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">Numero Rate</div>
+            <div id="totalPayments" class="result-value">-</div>
+          </div>
+          <div class="result-box">
+            <div class="result-label">Durata</div>
+            <div id="loanDuration" class="result-value">-</div>
+          </div>
+        </div>
+
+        <!-- Piano di Ammortamento -->
+        <div style="margin-top: 24px;">
+          <div class="card-section-title">Piano di Ammortamento Dettagliato</div>
+          <div class="table-wrapper">
+            <table id="paymentsTable">
+              <thead>
+                <tr>
+                  <th>Rata</th>
+                  <th>Interessi (€)</th>
+                  <th>Quota Capitale (€)</th>
+                  <th>Costi Accessori (€)</th>
+                  <th>Totale Rata (€)</th>
+                  <th>Debito Residuo (€)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // <CHANGE> Theme Toggle Functionality
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      updateThemeUI(savedTheme);
+    }
+
+    function updateThemeUI(theme) {
+      const toggle = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      
+      if (theme === 'dark') {
+        icon.textContent = '🌙';
+        label.textContent = 'Light';
+      } else {
+        icon.textContent = '☀️';
+        label.textContent = 'Dark';
+      }
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', function() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateThemeUI(newTheme);
+    });
+
+    // <CHANGE> Digital Clock with Date
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      
+      document.getElementById('digitalClock').textContent = `${hours}:${minutes}:${seconds}`;
+      
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      const dateStr = now.toLocaleDateString('it-IT', options);
+      document.getElementById('clockDate').textContent = dateStr;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // --- LOGICA DI CALCOLO COMPLETAMENTE INTEGRA ---
+    let teaserActive = false;
+    let teaserData = { months: 0, rate: 0 };
+
+    function formatCurrency(v) { 
+      return new Intl.NumberFormat('it-IT', {style: 'currency', currency: 'EUR'}).format(v); 
+    }
+
+    function formatPercent(v) { 
+      if (v === null || v === undefined || isNaN(Number(v))) return '-'; 
+      let num = Number(v); 
+      if (Math.abs(num) <= 1) num = num * 100; 
+      return num.toFixed(2) + ' %'; 
+    }
+
+    function roundCents(x) { 
+      return Math.round((x + 1e-12) * 100) / 100; 
+    }
+
+    function calculateCreditoResiduo(creditLine, balance) { 
+      const fidoBase = Number(creditLine) || 0; 
+      const saldoPresente = Number(balance) || 0; 
+      return roundCents(Math.max(0, fidoBase - saldoPresente)); 
+    }
+
+    function calculateAmortization(values) {
+      const monthlyFee = Number(values.monthlyFee) || 0;
+      const stampDuty = Number(values.stampDuty) || 0;
+      const additionalCosts = Number(values.additionalCosts) || 0;
+      const nominalMonthlyRate = (Number(values.annualRate) || 0) / 100 / 12;
+
+      let debt = Number(values.balance) || 0;
+      let payments = [];
+      let totalInterest = 0;
+      let totalFees = 0;
+      let n = 0;
+
+      const initialBalance = Number(values.balance) || 0;
+      const stampDutyApplicable = initialBalance > 77.47 ? stampDuty : 0;
+      const annualCostsPerYear = stampDutyApplicable + additionalCosts;
+
+      const initialInterest = roundCents(debt * nominalMonthlyRate);
+      const minRequiredPayment = initialInterest + monthlyFee;
+      
+      if (Number(values.monthlyPayment) <= minRequiredPayment - 1e-12) {
+        alert('Attenzione: la rata è troppo bassa per coprire interessi e costi fissi mensili.\nRata minima consigliata: ' + formatCurrency(minRequiredPayment));
+        return null;
+      }
+
+      let monthsUntilStampDuty = 12;
+      let annualCostsThisYear = 0;
+
+      while (debt > 0.000001 && n < 600) {
+        n++;
+        if (monthsUntilStampDuty === 0) {
+          annualCostsThisYear = annualCostsPerYear;
+          monthsUntilStampDuty = 12;
+        } else {
+          annualCostsThisYear = 0;
+        }
+        monthsUntilStampDuty--;
+
+        let currentMonthlyRate = nominalMonthlyRate;
+        if (teaserActive && n <= teaserData.months) {
+          currentMonthlyRate = (Number(teaserData.rate) || 0) / 100 / 12;
+        }
+
+        let interest = roundCents(debt * currentMonthlyRate);
+        let monthlyFees = roundCents(monthlyFee + (annualCostsThisYear > 0 ? annualCostsThisYear : 0));
+        let principal = Number(values.monthlyPayment) - interest - monthlyFees;
+        principal = roundCents(Math.max(0, principal));
+
+        if (principal >= debt - 1e-12) {
+          principal = roundCents(debt);
+          monthlyFees = roundCents(Math.max(0, Math.min(monthlyFees, Number(values.monthlyPayment) - interest - principal)));
+        }
+
+        let totalThisMonth = roundCents(interest + principal + monthlyFees);
+        debt = roundCents(Math.max(0, debt - principal));
+
+        totalInterest = roundCents(totalInterest + interest);
+        totalFees = roundCents(totalFees + monthlyFees);
+
+        payments.push({ 
+          number: n, 
+          interest: interest, 
+          principal: principal, 
+          fees: monthlyFees, 
+          total: totalThisMonth, 
+          remainingDebt: debt 
+        });
+
+        if (n >= 600) {
+          console.warn('Raggiunto limite massimo rate (50 anni)');
+          break;
+        }
+      }
+
+      totalFees = roundCents(totalFees + (Number(values.initialStatement) || 0));
+      const totalPaid = roundCents(payments.reduce((s, p) => s + p.total, 0) + (Number(values.initialStatement) || 0));
+
+      return { 
+        payments, 
+        totalInterest, 
+        totalFees, 
+        totalCost: totalPaid, 
+        totalPayments: payments.length 
+      };
+    }
+
+    function calculateTAEG_IRR(balance, initialStatement, monthlyFee, stampDuty, additionalCosts, payments) {
+      const loanNet = Number(balance) || 0;
+      if (loanNet <= 0) return null;
+      
+      const cashFlows = [];
+      cashFlows.push(loanNet - (Number(initialStatement) || 0));
+      payments.forEach(payment => cashFlows.push(-payment.total));
+
+      function calculateIRR(cashFlows) {
+        let irr = 0.01;
+        let precision = 1e-7;
+        let maxIterations = 1000;
+        
+        for (let i = 0; i < maxIterations; i++) {
+          let npv = 0; 
+          let dnpv = 0;
+          
+          for (let t = 0; t < cashFlows.length; t++) {
+            const cf = cashFlows[t];
+            const denom = Math.pow(1 + irr, t);
+            if (!isFinite(denom) || denom === 0) return NaN;
+            npv += cf / denom;
+            dnpv += -t * cf / Math.pow(1 + irr, t + 1);
+          }
+          
+          if (Math.abs(npv) < precision) break;
+          if (dnpv === 0) break;
+          irr -= npv / dnpv;
+          
+          if (!isFinite(irr) || irr <= -0.999999 || irr > 10) { 
+            irr = 0.01; 
+            break; 
+          }
+        }
+        return irr;
+      }
+
+      const monthlyIRR = calculateIRR(cashFlows);
+      if (!isFinite(monthlyIRR) || isNaN(monthlyIRR)) return null;
+      
+      const annualIRR = (Math.pow(1 + monthlyIRR, 12) - 1) * 100;
+      return Math.max(0, Math.min(annualIRR, 50));
+    }
+
+    function calculateAll(values) {
+      const amort = calculateAmortization(values);
+      if (!amort) return null;
+      
+      const taeg = calculateTAEG_IRR(
+        values.balance, 
+        values.initialStatement, 
+        values.monthlyFee, 
+        values.stampDuty, 
+        values.additionalCosts, 
+        amort.payments
+      );
+      
+      const creditoResiduo = calculateCreditoResiduo(values.creditLine, values.balance);
+      
+      return { 
+        payments: amort.payments, 
+        totalInterest: amort.totalInterest, 
+        totalFees: amort.totalFees, 
+        totalCost: amort.totalCost, 
+        totalPayments: amort.totalPayments, 
+        taeg, 
+        tan: Number(values.annualRate) || 0, 
+        creditoResiduo: creditoResiduo 
+      };
+    }
+
+    function readForm() { 
+      return { 
+        creditLine: Number(document.getElementById('creditLine').value) || 0, 
+        balance: Number(document.getElementById('balance').value) || 0, 
+        monthlyPayment: Number(document.getElementById('monthlyPayment').value) || 0, 
+        annualRate: Number(document.getElementById('annualRate').value) || 0, 
+        initialStatement: Number(document.getElementById('initialStatement').value) || 0, 
+        monthlyFee: Number(document.getElementById('monthlyFee').value) || 0, 
+        stampDuty: Number(document.getElementById('stampDuty').value) || 0, 
+        additionalCosts: Number(document.getElementById('additionalCosts').value) || 0 
+      }; 
+    }
+
+    function displayResults(result, values) {
+      // Update credito residuo
+      document.getElementById('creditoResiduoValue').textContent = formatCurrency(result.creditoResiduo);
+      
+      document.getElementById('tanValue').textContent = formatPercent(result.tan);
+      document.getElementById('taegComparison').textContent = result.taeg !== null ? formatPercent(result.taeg) : '-';
+      
+      const differenceElement = document.getElementById('differenceTanTaeg');
+      if (result.taeg !== null) {
+        const difference = result.taeg - result.tan;
+        differenceElement.textContent = formatPercent(difference);
+        if (difference > 2) {
+          differenceElement.classList.add('highlight-negative');
+        } else {
+          differenceElement.classList.remove('highlight-negative');
+        }
+      } else {
+        differenceElement.textContent = '-';
+        differenceElement.classList.remove('highlight-negative');
+      }
+      
+      document.getElementById('totalInterest').textContent = formatCurrency(result.totalInterest);
+      document.getElementById('totalFees').textContent = formatCurrency(result.totalFees);
+      document.getElementById('totalCost').textContent = formatCurrency(result.totalCost);
+      document.getElementById('totalPayments').textContent = result.totalPayments;
+      
+      const years = Math.floor(result.totalPayments / 12);
+      const months = result.totalPayments % 12;
+      let yearsPart = ''; 
+      if (years > 0) yearsPart = years + ' ' + (years > 1 ? 'anni' : 'anno');
+      let monthsPart = ''; 
+      if (months > 0) monthsPart = months + ' ' + (months > 1 ? 'mesi' : 'mese');
+      document.getElementById('loanDuration').textContent = [yearsPart, monthsPart].filter(Boolean).join(' ');
+      
+      const tbody = document.querySelector('#paymentsTable tbody'); 
+      tbody.innerHTML = '';
+      
+      result.payments.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.number}</td>
+          <td>${formatCurrency(p.interest)}</td>
+          <td>${formatCurrency(p.principal)}</td>
+          <td>${formatCurrency(p.fees)}</td>
+          <td>${formatCurrency(p.total)}</td>
+          <td>${formatCurrency(p.remainingDebt)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      
+      document.getElementById('results').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('results').scrollIntoView({behavior: 'smooth', block: 'start'});
+      }, 100);
+    }
+
+    // --- EVENT LISTENERS ---
+    document.getElementById('calculatorForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('results').style.display = 'none';
+      
+      setTimeout(() => {
+        const f = readForm();
+        const res = calculateAll(f);
+        document.getElementById('loadingIndicator').style.display = 'none';
+        if (!res) return;
+        displayResults(res, f);
+      }, 300);
+    });
+
+    document.getElementById('calculateTeaserBtn').addEventListener('click', function() {
+      const months = parseInt(document.getElementById('teaserMonths').value) || 0;
+      const rate = parseFloat(document.getElementById('teaserRate').value) || 0;
+      
+      if (!months || (!rate && rate !== 0)) { 
+        alert('Inserisci mesi e TAN per il teaser'); 
+        return; 
+      }
+      
+      teaserActive = true; 
+      teaserData = { months: months, rate: rate };
+      const f = readForm(); 
+      const res = calculateAll(f); 
+      if (!res) return; 
+      displayResults(res, f);
+    });
+
+    document.getElementById('disableTeaserBtn').addEventListener('click', function() {
+      teaserActive = false; 
+      teaserData = { months: 0, rate: 0 };
+      document.getElementById('teaserMonths').value = ''; 
+      document.getElementById('teaserRate').value = '';
+      
+      if (document.getElementById('results').style.display === 'block') {
+        const f = readForm(); 
+        const res = calculateAll(f); 
+        if (res) displayResults(res, f);
+      }
+    });
+
+    document.getElementById('resetButton').addEventListener('click', function() {
+      document.getElementById('calculatorForm').reset();
+      document.getElementById('results').style.display = 'none';
+      document.querySelector('#paymentsTable tbody').innerHTML = '';
+      teaserActive = false; 
+      teaserData = { months: 0, rate: 0 };
+      document.getElementById('creditoResiduoValue').textContent = '0,00 €';
+    });
+
+    // Initialize
+    initTheme();
+    document.getElementById('creditoResiduoValue').textContent = '0,00 €';
+    document.getElementById('creditLine').addEventListener('input', updateCreditoResiduo);
+    document.getElementById('balance').addEventListener('input', updateCreditoResiduo);
+
+    function updateCreditoResiduo() {
+      const creditLine = Number(document.getElementById('creditLine').value) || 0;
+      const balance = Number(document.getElementById('balance').value) || 0;
+      const creditoResiduo = calculateCreditoResiduo(creditLine, balance);
+      document.getElementById('creditoResiduoValue').textContent = formatCurrency(creditoResiduo);
+    }
+
+  </script>
+</body>
+</html>
